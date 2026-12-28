@@ -26,7 +26,7 @@ jobs:
 
       - name: Extract Source
         run: |
-          ZIP="optic-client-1214-67hdhsvh.zip"
+          ZIP="optic-client-1214-ping-ultra-physics.zip"
 
           if [ ! -f "$ZIP" ]; then
             echo "ERROR: ZIP missing!"
@@ -37,17 +37,34 @@ jobs:
           mkdir -p fresh
           unzip -q "$ZIP" -d fresh
 
-          echo "Extracted files:"
-          ls -la fresh
+          echo "Extracted contents:"
+          find fresh -maxdepth 3 -type f | head -100
+
+      - name: Locate Gradle Project
+        run: |
+          PROJECT_DIR=$(find fresh -name settings.gradle -o -name settings.gradle.kts | head -1 | xargs dirname)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            PROJECT_DIR=$(find fresh -name build.gradle -o -name build.gradle.kts | head -1 | xargs dirname)
+          fi
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: Gradle project not found!"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Found project: $PROJECT_DIR"
 
       - name: Build
         run: |
-          cd fresh/optic-client-1214
+          cd "$PROJECT_DIR"
           gradle build --no-daemon --stacktrace
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: optic-client-final
-          path: fresh/optic-client-1214/build/libs/*.jar
+          path: |
+            ${{ env.PROJECT_DIR }}/build/libs/*.jar
           if-no-files-found: error
