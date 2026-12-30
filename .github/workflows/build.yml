@@ -26,7 +26,7 @@ jobs:
 
       - name: Extract Source
         run: |
-          ZIP="optic-client-1214-ping-ultra-physics.zip"
+          ZIP="optic-client-12514-v2.zip"
 
           if [ ! -f "$ZIP" ]; then
             echo "ERROR: ZIP missing!"
@@ -42,10 +42,10 @@ jobs:
 
       - name: Locate Gradle Project
         run: |
-          PROJECT_DIR=$(find fresh -name settings.gradle -o -name settings.gradle.kts | head -1 | xargs dirname)
+          PROJECT_DIR=$(find fresh \( -name settings.gradle -o -name settings.gradle.kts \) | head -1 | xargs -r dirname)
 
           if [ -z "$PROJECT_DIR" ]; then
-            PROJECT_DIR=$(find fresh -name build.gradle -o -name build.gradle.kts | head -1 | xargs dirname)
+            PROJECT_DIR=$(find fresh \( -name build.gradle -o -name build.gradle.kts \) | head -1 | xargs -r dirname)
           fi
 
           if [ -z "$PROJECT_DIR" ]; then
